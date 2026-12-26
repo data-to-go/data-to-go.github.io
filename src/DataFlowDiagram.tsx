@@ -12,13 +12,14 @@ const FONT = 'Inter, "Helvetica Neue", Arial, sans-serif';
 
 // Source boxes end at NX. The circle has an open ring (R) around a locked core (CORE).
 const NX = 116;
-const CX = 292, CY = 180, R = 86, CORE = 46;
+const CX = 264, CY = 181, R = 84, CORE = 46;
 const rowY = (i: number) => 20 + i * 46;
 
-const arc = (y: number) => `M ${NX} ${y} C 168 ${y}, 160 ${CY}, ${CX - R} ${CY}`;
+const arc = (y: number) => `M ${NX} ${y} C 158 ${y}, 142 ${CY}, ${CX - R} ${CY}`;
 // Starts inside the open ring, never in the core.
-const AGENT_PATH = `M ${CX + 66} ${CY} L 422 ${CY}`;
-const INSIGHT_PATH = `M 471 ${CY - 23} L 471 97`;
+const AGENT_PATH = `M ${CX + 65} ${CY} L 383 ${CY}`;
+const INSIGHT_PATH = `M 469 ${CY} L 501 ${CY}`;
+const arrowhead = (x: number) => `M ${x - 7} ${CY - 5} L ${x} ${CY} L ${x - 7} ${CY + 5}`;
 
 const Particle: React.FC<{ path: string; begin: number; dur: number }> = ({ path, begin, dur }) => (
   <circle r="2.5" fill={GREEN} opacity="0">
@@ -33,7 +34,7 @@ const Particle: React.FC<{ path: string; begin: number; dur: number }> = ({ path
 const DataFlowDiagram: React.FC = () => (
   <div className="flow-diagram">
     <svg
-      viewBox="0 0 520 395" xmlns="http://www.w3.org/2000/svg" role="img"
+      viewBox="0 0 580 395" xmlns="http://www.w3.org/2000/svg" role="img"
       aria-label="Many sources feed one data store. AI agents read its open outer ring and extract insights. The sensitive core is encrypted and the agents have no key to it."
       fontFamily={FONT}
     >
@@ -79,24 +80,24 @@ const DataFlowDiagram: React.FC = () => (
 
       {/* AI agents read the ring and produce insights */}
       <path d={AGENT_PATH} stroke={GREY} strokeWidth="1.2" fill="none" />
-      <circle cx={CX + 66} cy={CY} r="3.5" fill={GREY} />
+      <circle cx={CX + 65} cy={CY} r="3.5" fill={GREY} />
       <Particle path={AGENT_PATH} begin={1.6} dur={1.6} />
       <Particle path={INSIGHT_PATH} begin={2.4} dur={1.6} />
       <path d={INSIGHT_PATH} stroke={GREY} strokeWidth="1.2" fill="none" />
-      <path d="M 465 105 L 471 97 L 477 105" stroke={GREY} strokeWidth="1.2" fill="none" />
+      <path d={`${arrowhead(383)} ${arrowhead(501)}`} stroke={GREY} strokeWidth="1.2" fill="none" />
       <g textAnchor="middle" fontSize="13.5" fontWeight="600">
-        <rect x="423" y={CY - 23} width="96" height="46" rx="3" fill={GREEN} />
-        <text x="471" y={CY + 5} fill="#fff">AI agents</text>
-        <rect x="423" y="50" width="96" height="46" rx="3" fill="#fbfcfc" stroke={GREEN} strokeWidth="1.5" />
-        <text x="471" y="78" fill={INK}>Insights</text>
+        <rect x="384" y={CY - 23} width="84" height="46" rx="3" fill={GREEN} />
+        <text x="426" y={CY + 5} fill="#fff">AI agents</text>
+        <rect x="502.5" y={CY - 23} width="76.5" height="46" rx="3" fill="#fbfcfc" stroke={GREEN} strokeWidth="1.5" />
+        <text x="541" y={CY + 5} fill={INK}>Insights</text>
       </g>
 
       {/* Key to the two layers */}
       <g fontSize="12.5" fill={INK}>
-        <circle cx="206" cy="315" r="6" fill="#dbe8e3" stroke={GREEN} strokeWidth="1.5" />
-        <text x="221" y="319.5"><tspan fontWeight="700">Open data:</tspan> AI agents can read it</text>
-        <circle cx="206" cy="341" r="6.5" fill={INK} />
-        <text x="221" y="345.5"><tspan fontWeight="700">Sensitive data:</tspan> encrypted, agents have no key</text>
+        <circle cx="190" cy="315" r="6" fill="#dbe8e3" stroke={GREEN} strokeWidth="1.5" />
+        <text x="205" y="319.5"><tspan fontWeight="700">Open data:</tspan> AI agents can read it</text>
+        <circle cx="190" cy="341" r="6.5" fill={INK} />
+        <text x="205" y="345.5"><tspan fontWeight="700">Sensitive data:</tspan> encrypted, agents have no key</text>
       </g>
     </svg>
   </div>
