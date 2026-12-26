@@ -3,6 +3,7 @@ import './App.css';
 import DataFlowDiagram from './DataFlowDiagram';
 import ContactForm from './ContactForm';
 import KeyShred from './KeyShred';
+import ProductsMenu from './ProductsMenu';
 
 const SERVICES = [
   {
@@ -76,8 +77,8 @@ function App() {
           </a>
           <div className={`nav-links${menuOpen ? ' open' : ''}`}>
             <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-            <a href="#keyshred" onClick={() => setMenuOpen(false)}>KeyShred</a>
-            <a href="#process" onClick={() => setMenuOpen(false)}>How It Works</a>
+            <ProductsMenu onNavigate={() => setMenuOpen(false)} />
+            <a href="#process" onClick={() => setMenuOpen(false)}>How We Work</a>
             <a href="#clients" onClick={() => setMenuOpen(false)}>Who We Serve</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
           </div>
@@ -97,47 +98,42 @@ function App() {
         <div className="hero-grid-bg" aria-hidden="true" />
         <div className="hero-inner">
           <div className="hero-content">
-            <div className="hero-prompt" aria-hidden="true">
-              <span className="prompt-user">root</span>
-              <span className="prompt-at">@</span>
-              <span className="prompt-host">datatogo</span>
-              <span className="prompt-sep">:</span>
-              <span className="prompt-dir">~/data</span>
-              <span className="prompt-char">$</span>
-              <span className="prompt-cmd">./extract --ethics=strict | process | deliver</span>
-            </div>
-            <div className="hero-badge">Data Infrastructure for the Modern Stack</div>
+            <div className="section-label">Data Engineering Company</div>
             <h1>
-              Your data.<br />
-              <span className="accent glitch" data-text="On demand.">On demand.</span>
-              <span className="cursor" aria-hidden="true" />
+              <span className="hero-line">Your data.</span>{' '}
+              <span className="hero-line">
+                <span className="accent glitch" data-text="On demand.">On demand.</span>
+                <span className="cursor" aria-hidden="true" />
+              </span>
             </h1>
-            <p className="hero-sub">
-              We collect data, process it, and build the platforms, reports and AI agents
-              that run on it - so startups and enterprises can build faster, decide
-              smarter, and grow with confidence.
-            </p>
-            <div className="hero-actions">
-              <a href="#contact" className="btn-primary">Start a Project</a>
-              <a href="#services" className="btn-ghost">Explore Services</a>
-            </div>
-            <div className="hero-stats">
-              <div className="stat">
-                <span className="stat-num">50+</span>
-                <span className="stat-label">Projects Delivered</span>
-              </div>
-              <div className="stat">
-                <span className="stat-num">100%</span>
-                <span className="stat-label">Ethical Compliance</span>
-              </div>
-              <div className="stat">
-                <span className="stat-num">24h</span>
-                <span className="stat-label">Avg. First Delivery</span>
+            <div className="hero-intro">
+              <p className="hero-sub">
+                We collect data, process it, and build the platforms, reports and AI agents
+                that run on it - so startups and enterprises can build faster, decide
+                smarter, and grow with confidence.
+              </p>
+              <div className="hero-actions">
+                <a href="#contact" className="btn-primary">Start a Project</a>
+                <a href="#services" className="btn-ghost">Explore Services</a>
               </div>
             </div>
           </div>
           <div className="hero-visual">
             <DataFlowDiagram />
+          </div>
+          <div className="hero-stats">
+            <div className="stat">
+              <span className="stat-num">50+</span>
+              <span className="stat-label">Projects Delivered</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">100%</span>
+              <span className="stat-label">Ethical Compliance</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">24h</span>
+              <span className="stat-label">Avg. First Delivery</span>
+            </div>
           </div>
         </div>
       </section>
@@ -201,7 +197,7 @@ function App() {
       {/* PROCESS */}
       <section id="process" className="section process">
         <div className="section-inner">
-          <div className="section-label">How It Works</div>
+          <div className="section-label">How We Work</div>
           <h2>From brief to data<br />in days, not months</h2>
           <div className="process-steps">
             {PROCESS.map(p => (
