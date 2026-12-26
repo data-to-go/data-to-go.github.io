@@ -2,45 +2,53 @@ import { useState, useEffect } from 'react';
 import './App.css';
 import DataFlowDiagram from './DataFlowDiagram';
 import ContactForm from './ContactForm';
+import KeyShred from './KeyShred';
 
 const SERVICES = [
   {
-    icon: '🔍',
     title: 'Ethical Data Scraping',
     desc: 'Compliant web scraping that respects robots.txt, rate limits, and terms of service. We extract the data you need - responsibly and transparently.',
   },
   {
-    icon: '⚙️',
     title: 'Data Engineering',
     desc: 'End-to-end data pipelines, ETL workflows, and data warehousing solutions designed to scale with your business.',
   },
   {
-    icon: '📄',
     title: 'Data Extraction',
     desc: 'Transform unstructured content - PDFs, web pages, documents, APIs - into clean, structured datasets ready for analysis.',
   },
   {
-    icon: '🤖',
-    title: 'AI & LLM Integration',
-    desc: 'Custom RAG systems, intelligent chatbots, and AI-powered workflows built on the latest large language models.',
+    title: 'Data Processing',
+    desc: 'What happens after collection: cleaning, matching, deduplicating and combining data from many sources, with quality checks at every step.',
   },
   {
-    icon: '🔧',
+    title: 'Reporting & Data Products',
+    desc: 'Internal dashboards, regulatory and B2B reports, client portals and forecasting tools built on your processed data.',
+  },
+  {
+    title: 'AI Agents & LLM Integration',
+    desc: 'AI agents that answer questions and carry out tasks using your own data, plus custom RAG systems and chatbots built on the latest language models.',
+  },
+  {
     title: 'Automation & Bots',
     desc: 'Smart automation for repetitive data tasks - from targeted collection bots to complex multi-step workflow pipelines.',
   },
   {
-    icon: '📡',
     title: 'Real-Time Data Feeds',
     desc: 'Live data streams and monitoring systems that keep your products, dashboards, and decisions continuously up to date.',
+  },
+  {
+    title: 'Data Privacy',
+    desc: 'Encryption of personal data with KeyShred, our open-source product, so AI agents can work with a dataset without seeing the fields you protect.',
   },
 ];
 
 const PROCESS = [
   { step: '01', title: 'Discovery', desc: 'We analyse your data needs, sources, and goals to define the right approach for your use case.' },
   { step: '02', title: 'Architecture', desc: 'We design a compliant, scalable solution tailored to your stack, volume, and delivery requirements.' },
-  { step: '03', title: 'Delivery', desc: 'Clean, structured data - delivered via API, database, file exports, or any format you prefer.' },
-  { step: '04', title: 'Support', desc: 'Ongoing maintenance, monitoring, and iteration as your data requirements grow and evolve.' },
+  { step: '03', title: 'Processing', desc: 'We collect the data, then clean, match, combine and check it, so it is ready to use.' },
+  { step: '04', title: 'Delivery', desc: 'Data, reports or a finished product - delivered to your team or your AI agents via API, database, file exports, or any format you prefer.' },
+  { step: '05', title: 'Support', desc: 'Ongoing maintenance, monitoring, and iteration as your data requirements grow and evolve.' },
 ];
 
 function App() {
@@ -54,14 +62,12 @@ function App() {
   }, []);
 
   console.log(
-    '%cWelcome, curious developer 👋\nIf you like what you see - we\'re hiring!\nContact us at hr@datatogo.uk',
-    'color: #38bdf8; font-size: 14px; font-family: monospace;'
+    '%cWelcome, curious developer\nIf you like what you see - we\'re hiring!\nContact us at hr@datatogo.uk',
+    'color: #00754a; font-size: 14px; font-family: monospace;'
   );
 
   return (
     <div className="app">
-      <div className="scanlines" aria-hidden="true" />
-
       {/* NAV */}
       <nav className={`nav${scrolled ? ' nav-scrolled' : ''}`}>
         <div className="nav-inner">
@@ -70,6 +76,7 @@ function App() {
           </a>
           <div className={`nav-links${menuOpen ? ' open' : ''}`}>
             <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
+            <a href="#keyshred" onClick={() => setMenuOpen(false)}>KeyShred</a>
             <a href="#process" onClick={() => setMenuOpen(false)}>How It Works</a>
             <a href="#clients" onClick={() => setMenuOpen(false)}>Who We Serve</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
@@ -95,9 +102,9 @@ function App() {
               <span className="prompt-at">@</span>
               <span className="prompt-host">datatogo</span>
               <span className="prompt-sep">:</span>
-              <span className="prompt-dir">~/collect</span>
+              <span className="prompt-dir">~/data</span>
               <span className="prompt-char">$</span>
-              <span className="prompt-cmd">./extract --target=web --ethics=strict --fmt=any</span>
+              <span className="prompt-cmd">./extract --ethics=strict | process | deliver</span>
             </div>
             <div className="hero-badge">Data Infrastructure for the Modern Stack</div>
             <h1>
@@ -106,8 +113,9 @@ function App() {
               <span className="cursor" aria-hidden="true" />
             </h1>
             <p className="hero-sub">
-              We extract, engineer, and deliver clean data at scale - so startups and
-              enterprises can build faster, decide smarter, and grow with confidence.
+              We collect data, process it, and build the platforms, reports and AI agents
+              that run on it - so startups and enterprises can build faster, decide
+              smarter, and grow with confidence.
             </p>
             <div className="hero-actions">
               <a href="#contact" className="btn-primary">Start a Project</a>
@@ -140,12 +148,11 @@ function App() {
           <div className="section-label">What We Do</div>
           <h2>Data services built<br />for real-world scale</h2>
           <p className="section-sub">
-            From one-off extractions to continuous data pipelines - we have you covered.
+            Scraping is only the first step. We also clean, combine and analyse the data, and build what you need on top of it.
           </p>
           <div className="services-grid">
             {SERVICES.map(s => (
               <div className="service-card" key={s.title}>
-                <div className="service-icon">{s.icon}</div>
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
               </div>
@@ -189,6 +196,8 @@ function App() {
         </div>
       </section>
 
+      <KeyShred />
+
       {/* PROCESS */}
       <section id="process" className="section process">
         <div className="section-inner">
@@ -211,6 +220,9 @@ function App() {
         <div className="section-inner">
           <div className="section-label">Who We Serve</div>
           <h2>Built for startups.<br />Scaled for enterprises.</h2>
+          <p className="section-sub">
+            We work with companies in fintech, logistics, e-commerce and enterprise analytics.
+          </p>
           <div className="client-grid">
             <div className="client-card">
               <h3>Startups</h3>
@@ -221,7 +233,7 @@ function App() {
               <ul>
                 <li>Rapid prototyping & quick turnarounds</li>
                 <li>Cost-efficient, right-sized pipelines</li>
-                <li>AI-ready, structured datasets</li>
+                <li>Structured datasets, ready for AI agents</li>
                 <li>Flexible engagement model</li>
               </ul>
             </div>
