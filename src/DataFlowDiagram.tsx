@@ -14,10 +14,10 @@ const GREEN = '#00754a';
 const GREY = '#8b9398';
 const SANS = 'Inter, "Helvetica Neue", Arial, sans-serif';
 const LABEL =
-  'Data from ten kinds of source, starting with databases and flat files, passes through the KeyShred SDK, which encrypts personal fields with keys from a key storage, ' +
+  'Data from ten kinds of source, starting with databases and flat files, passes through the KeyShred SDK, which encrypts personal fields, saves each new key to a key storage and reuses existing ones, ' +
   'then kept in one encrypted store. An AI agent sends requests to the store and sends out decisions for management, marketing, ' +
   'sales, pricing, finance, product, operations, logistics, procurement and risk. ' +
-  'An authorised user sends requests through the same key storage, which opens the data for them.';
+  'An authorised user reads the store and opens the data with keys from the same key storage.';
 
 type Point = [number, number];
 type Curve = [Point, Point, Point, Point];
@@ -31,8 +31,8 @@ type Layout = {
   /** The KeyShred SDK, where data is encrypted on its way into the store. */
   encoder: Point;
   encoded: Curve[];
-  /** Key storage to the encoder. */
-  keyLine: Curve;
+  /** New keys: encoder to key storage. Existing keys: key storage to encoder. */
+  keyLines: Curve[];
   agent: Point;
   cubeSize: number;
   /** The agent's request to the store and the answer. */
@@ -44,10 +44,9 @@ type Layout = {
   decisionLine: (cube: Point, y: number, end: number) => Curve;
   keys: Point;
   user: Point;
-  /** User to key storage, then key storage to store. */
-  requestLines: Curve[];
-  /** Store to key storage, then key storage to user. */
-  answerLines: Curve[];
+  /** The user reads the store directly and opens the data with keys from the key storage. */
+  userLines: { request: Curve; answer: Curve };
+  userKeys: Curve;
   labels: Text[];
 };
 
@@ -59,7 +58,7 @@ const WIDE: Layout = {
   encoder: [268, 206],
   encoded: [-2, -1, 0, 1, 2].map((n): Curve =>
     [[306, 206 + n * 8], [340, 206 + n * 8], [334, 206 + n * 24], [367 + n * n * 2.7, 206 + n * 24]]),
-  keyLine: [[450, 398], [340, 398], [268, 386], [268, 290]],
+  keyLines: [[[258, 292], [258, 398], [340, 403], [450, 403]], [[450, 388], [340, 388], [276, 380], [276, 292]]],
   sphere: { x: 480, y: 206, r: 108, dots: 620, dotScale: 1.1 },
   agent: [692, 206], cubeSize: 42,
   agentLines: {
@@ -71,14 +70,11 @@ const WIDE: Layout = {
   decisionLine: ([x, y], ey) => [[x + 36, y], [x + 103, y], [x + 73, ey], [860, ey]],
   keys: [480, 392],
   user: [660, 420],
-  requestLines: [
-    [[635, 414], [560, 414], [580, 384], [507, 384]],
-    [[471, 366], [471, 350], [471, 334], [471, 319]],
-  ],
-  answerLines: [
-    [[489, 317], [489, 332], [489, 348], [489, 364]],
-    [[507, 401], [580, 401], [560, 428], [633, 428]],
-  ],
+  userLines: {
+    request: [[652, 394], [652, 345], [560, 350], [547, 298]],
+    answer: [[566, 284], [580, 335], [668, 335], [668, 393]],
+  },
+  userKeys: [[507, 392], [580, 392], [560, 420], [633, 420]],
   labels: [
     { x: 0, y: 14, text: 'DATA SOURCES', heading: true },
     { x: 868, y: 14, text: 'DECISIONS', heading: true },
@@ -100,7 +96,7 @@ const MID: Layout = {
   encoder: [208, 215],
   encoded: [-2, -1, 0, 1, 2].map((n): Curve =>
     [[239, 215 + n * 7], [256, 215 + n * 7], [252, 215 + n * 20], [272 + n * n * 2.4, 215 + n * 20]]),
-  keyLine: [[331, 384], [262, 384], [216, 372], [216, 308]],
+  keyLines: [[[204, 308], [204, 382], [262, 391], [331, 391]], [[331, 377], [262, 377], [221, 368], [221, 308]]],
   sphere: { x: 358, y: 215, r: 84, dots: 460, dotScale: 0.95 },
   agent: [530, 215], cubeSize: 36,
   agentLines: {
@@ -112,14 +108,11 @@ const MID: Layout = {
   decisionLine: ([x, y], ey) => [[x + 30, y], [x + 70, y], [x + 46, ey], [619, ey]],
   keys: [358, 378],
   user: [488, 420],
-  requestLines: [
-    [[464, 414], [415, 414], [432, 370], [385, 370]],
-    [[349, 352], [349, 338], [349, 322], [349, 305]],
-  ],
-  answerLines: [
-    [[367, 303], [367, 318], [367, 334], [367, 350]],
-    [[385, 387], [432, 387], [415, 428], [462, 428]],
-  ],
+  userLines: {
+    request: [[480, 394], [480, 340], [416, 345], [403, 294]],
+    answer: [[420, 281], [434, 330], [496, 332], [496, 393]],
+  },
+  userKeys: [[385, 380], [432, 380], [415, 420], [462, 420]],
   labels: [
     { x: 0, y: 14, text: 'DATA SOURCES', heading: true },
     { x: 627, y: 14, text: 'DECISIONS', heading: true },
@@ -141,7 +134,7 @@ const NARROW: Layout = {
   encoder: [245, 140],
   encoded: [-1, 0, 1].map((n): Curve =>
     [[245 + n * 10, 212], [245 + n * 10, 230], [245 + n * 24, 230], [245 + n * 24, 252 + n * n * 4]]),
-  keyLine: [[107, 305], [107, 262], [205, 285], [212, 212]],
+  keyLines: [[[225, 213], [218, 297], [120, 272], [120, 303]], [[104, 303], [104, 256], [204, 281], [211, 213]]],
   sphere: { x: 245, y: 330, r: 72, dots: 380, dotScale: 0.85 },
   agent: [245, 472], cubeSize: 34,
   agentLines: {
@@ -153,19 +146,16 @@ const NARROW: Layout = {
   decisionLine: ([x], y, end) => [[x, 504], [x, y - 4], [x - 20, y], [end, y]],
   keys: [107, 330],
   user: [28, 410],
-  requestLines: [
-    [[52, 404], [80, 404], [100, 396], [100, 358]],
-    [[133, 324], [145, 324], [155, 324], [169, 324]],
-  ],
-  answerLines: [
-    [[169, 340], [155, 340], [147, 340], [135, 340]],
-    [[114, 356], [114, 408], [82, 418], [54, 418]],
-  ],
+  userLines: {
+    request: [[52, 404], [112, 404], [112, 366], [168, 366]],
+    answer: [[176, 379], [120, 379], [120, 418], [54, 418]],
+  },
+  userKeys: [[98, 358], [98, 378], [28, 354], [28, 384]],
   labels: [
     { x: 0, y: 14, text: 'DATA SOURCES', heading: true },
     { x: 245, y: 191, text: 'KeyShred SDK', anchor: 'middle' },
     { x: 252, y: 206, text: 'encrypts personal fields', anchor: 'middle', plain: true },
-    { x: 124, y: 414, text: 'Encrypted data' },
+    { x: 123, y: 419, text: 'Encrypted data' },
     { x: 278, y: 477, text: 'AI agent' },
     { x: 0, y: 335, text: 'Key storage' },
     { x: 0, y: 452, text: 'Authorised user' },
@@ -363,10 +353,9 @@ function startScene(canvas: HTMLCanvasElement, l: Layout): () => void {
       }
     });
 
-    // KeyShred encrypts everything on its way in, with keys from the key storage.
+    // KeyShred encrypts everything on its way in, creating keys in the key storage or reusing them.
     l.encoded.forEach((c, n) => { wire(c, false); fly(c, 2, t * 0.6 + n * 0.31, sealed); });
-    wire(l.keyLine);
-    fly(l.keyLine, 2, t * 0.3, key);
+    l.keyLines.forEach((c, n) => { wire(c); fly(c, 2, t * 0.3 + n * 0.25, key); });
     cube(l.encoder, l.cubeSize, ['#17191a', '#000', '#4a5257']);
 
     // The agent asks the store and sends out decisions.
@@ -385,9 +374,13 @@ function startScene(canvas: HTMLCanvasElement, l: Layout): () => void {
     });
     cube(l.agent, l.cubeSize, [GREEN, '#005c3a', '#2f9a70']);
 
-    // The user asks through the key storage and gets the opened data back.
-    l.requestLines.forEach((c, n) => { wire(c); fly(c, 2 - n, t * 0.6 + n * 0.3, request); });
-    l.answerLines.forEach((c, n) => { wire(c); fly(c, n ? 4 : 2, t * 0.6 + n * 0.1, n ? hollow : sealed); });
+    // The user asks the store directly and gets keys from the key storage to open the answer.
+    wire(l.userLines.request);
+    wire(l.userLines.answer);
+    wire(l.userKeys);
+    fly(l.userLines.request, 2, t * 0.6 + 0.3, request);
+    fly(l.userLines.answer, 4, t * 0.6, sealed);
+    fly(l.userKeys, 1, t * 0.4, key);
     keyStorage(l.keys);
     person(l.user);
   };
