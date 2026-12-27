@@ -40,8 +40,8 @@ type Layout = {
   /** x of the decision names, and their rows. */
   decisionX: number;
   decisionY: (i: number) => number;
-  /** From an agent to the row at `y`; `end` is where the name ends. */
-  decisionLine: (cube: Point, y: number, end: number) => Curve;
+  /** From an agent to the row at `y`; `end` is where the name ends, `d` spreads the lines along the cube. */
+  decisionLine: (cube: Point, y: number, end: number, d: number) => Curve;
   keys: Point;
   user: Point;
   /** The user reads the store directly and opens the data with keys from the key storage. */
@@ -70,7 +70,7 @@ const WIDE: Layout = {
   },
   decisionX: 868,
   decisionY: (i) => 44 + i * 36,
-  decisionLine: ([x, y], ey) => [[x + 36, y], [x + 103, y], [x + 73, ey], [860, ey]],
+  decisionLine: ([x, y], ey, _end, d) => [[x + 37, y + d], [x + 103, y + d], [x + 73, ey], [860, ey]],
   keys: [268, 392],
   user: [480, 392],
   userLines: { request: straight([471, 366], [471, 319]), answer: straight([489, 317], [489, 366]) },
@@ -105,7 +105,7 @@ const MID: Layout = {
   },
   decisionX: 627,
   decisionY: (i) => 44 + i * 38,
-  decisionLine: ([x, y], ey) => [[x + 30, y], [x + 70, y], [x + 46, ey], [619, ey]],
+  decisionLine: ([x, y], ey, _end, d) => [[x + 32, y + d], [x + 70, y + d], [x + 46, ey], [619, ey]],
   keys: [208, 382],
   user: [358, 382],
   userLines: { request: straight([349, 356], [349, 304]), answer: straight([367, 302], [367, 356]) },
@@ -140,7 +140,7 @@ const NARROW: Layout = {
   },
   decisionX: 0,
   decisionY: (i) => 528 + i * 24,
-  decisionLine: ([x], y, end) => [[x, 504], [x, y - 4], [x - 20, y], [end, y]],
+  decisionLine: ([x], y, end, d) => [[x + d, 506 - Math.abs(d) * 0.577], [x + d, y - 4], [x + d - 20, y], [end, y]],
   keys: [107, 330],
   user: [28, 410],
   userLines: { request: straight([52, 402], [172, 360]), answer: straight([179, 373], [54, 417]) },
@@ -315,7 +315,7 @@ function startScene(canvas: HTMLCanvasElement, l: Layout): () => void {
   });
 
   const outlets: Curve[] = DECISIONS.map((d, i) =>
-    l.decisionLine(l.agent, l.decisionY(i), l.decisionX + textEnd(d)));
+    l.decisionLine(l.agent, l.decisionY(i), l.decisionX + textEnd(d), (i - 4.5) * 4));
 
   const draw = (t: number) => {
     const width = canvas.clientWidth;
